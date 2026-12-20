@@ -1,0 +1,236 @@
+# Local stack: postgres, redis + auth, catalog, calc, assessments, downloads, gateway.
+#
+#   backend/scripts/gen-env.sh                  # once: creates backend/.env
+#   docker compose -f backend/docker-compose.yml up -d --build
+#   docker compose -f backend/docker-compose.yml --profile import run --rm catalog-import
+#
+# ${...} values are read from backend/.env (compose's default env file for this
+# project directory). Only gateway (8080) and frontend (3000) publish ports on the host.
+#
+# mem_limit caps each container so one service cannot starve the others. Sized
+# from measured peaks (idle / 1000 concurrent /calc requests): calc 340/740 MiB,
+# gateway 7/630 MiB, catalog 140, auth 60, postgres 100. downloads has 1 GB (set
+# by hand: a stored file is copied a few times in memory). The caps sum to 3.9 GB:
+# they are ceilings, not reservations, so a 3 GB host is only at risk if several
+# containers peak at once. A container that exceeds its cap is OOM-killed and
+# restarted (restart: unless-stopped).
+name: lcc
+
+x-service-defaults: &service-defaults
+  restart: unless-stopped
+  stop_grace_period: 30s
+
+services:
+  postgres:
+    mem_limit: 512m
+    image: postgres:18.7
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      POSTGRES_USER: lcc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in backend/.env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/00-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lcc -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  # Redis: sessions and refresh tokens.
+  # noeviction: when full, writes fail (login 503) instead of dropping sessions.
+  redis:
+    mem_limit: 64m
+    image: redis:8.12.0
+    restart: unless-stopped
+    stop_grace_period: 30s
+    # The password is in the process arguments inside this container only.
+    command: >
+      sh -c 'exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes
+      --appendfsync everysec --maxmemory 32mb --maxmemory-policy noeviction'
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?run backend/scripts/gen-env.sh or set REDIS_PASSWORD}
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 3s
+
+  auth:
+    mem_limit: 320m
+    <<: *service-defaults
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: auth
+    image: lcc-auth:local
+    environment:
+      # Multi-line PEM; see the note in .env.example.
+      AUTH_SIGNING_KEY_PEM: ${AUTH_SIGNING_KEY_PEM:?run backend/scripts/gen-env.sh}
+      DATABASE_URL: postgres://lcc:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in backend/.env}@postgres:5432/auth
+      REDIS_URL: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD in backend/.env}@redis:6379
+      ACCESS_TTL_SECS: ${ACCESS_TTL_SECS:-86400}
+      REFRESH_TTL_SECS: ${REFRESH_TTL_SECS:-604800}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  catalog:
+    mem_limit: 320m
+    <<: *service-defaults
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: catalog
+    image: lcc-catalog:local
+    environment:
+      DATABASE_URL: postgres://lcc:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in backend/.env}@postgres:5432/catalog
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  calc:
+    mem_limit: 896m
+    <<: *service-defaults
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: calc
+    image: lcc-calc:local
+    environment:
+      CATALOG_URL: http://catalog:50052
+
+  assessments:
+    mem_limit: 128m
+    <<: *service-defaults
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: assessments
+    image: lcc-assessments:local
+    environment:
+      DATABASE_URL: postgres://lcc:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in backend/.env}@postgres:5432/assessments
+      CALC_URL: http://calc:50053
+      CATALOG_URL: http://catalog:50052
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  downloads:
+    mem_limit: 1g
+    <<: *service-defaults
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: downloads
+    image: lcc-downloads:local
+    environment:
+      DATABASE_URL: postgres://lcc:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in backend/.env}@postgres:5432/downloads
+      FILE_RETENTION_DAYS: ${FILE_RETENTION_DAYS:-90}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  gateway:
+    mem_limit: 640m
+    <<: *service-defaults
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: gateway
+    image: lcc-gateway:local
+    environment:
+      HTTP_ADDR: 0.0.0.0:8080
+      AUTH_URL: http://auth:50051
+      CATALOG_URL: http://catalog:50052
+      CALC_URL: http://calc:50053
+      ASSESSMENTS_URL: http://assessments:50054
+      DOWNLOADS_URL: http://downloads:50055
+      REDIS_URL: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD in backend/.env}@redis:6379
+      REFRESH_TTL_SECS: ${REFRESH_TTL_SECS:-604800}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    depends_on:
+      redis:
+        condition: service_healthy
+      downloads:
+        condition: service_started
+    ports:
+      - "8080:8080"
+
+  frontend:
+    mem_limit: 64m
+    <<: *service-defaults
+    build:
+      context: ../frontend
+    image: lcc-frontend:local
+    read_only: true
+    tmpfs:
+      - /tmp
+    depends_on:
+      gateway:
+        condition: service_started
+    ports:
+      - "3000:8080"
+
+  catalog-import:
+    profiles: ["import"]
+    restart: "no"
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: catalog-import
+    image: lcc-catalog-import:local
+    # The image entrypoint is the binary; this supplies its arguments.
+    command: ["/data/workbook.xlsx", "--source", "${IMPORT_SOURCE:?set IMPORT_SOURCE in backend/.env}", "--activate"]
+    environment:
+      DATABASE_URL: postgres://lcc:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in backend/.env}@postgres:5432/catalog
+    volumes:
+      - type: bind
+        source: ${IMPORT_XLSX:?set IMPORT_XLSX in backend/.env}
+        target: /data/workbook.xlsx
+        read_only: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  matrix-import:
+    profiles: ["import"]
+    restart: "no"
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: catalog-import
+    image: lcc-catalog-import:local
+    command: ["/data/matrix.xlsx", "--source", "${MATRIX_SOURCE:?set MATRIX_SOURCE in backend/.env}", "--matrix"]
+    environment:
+      DATABASE_URL: postgres://lcc:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in backend/.env}@postgres:5432/catalog
+    volumes:
+      - type: bind
+        source: ${MATRIX_XLSX:?set MATRIX_XLSX in backend/.env}
+        target: /data/matrix.xlsx
+        read_only: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:

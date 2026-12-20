@@ -1,0 +1,118 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@theme inline {
+  --color-page: var(--page-bg);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-header-block: var(--header-block);
+  --color-header-table: var(--header-table);
+  --color-on-header: var(--on-header);
+  --color-pill-selected: var(--pill-selected);
+  --color-on-pill-selected: var(--on-pill-selected);
+  --color-header-columns: var(--header-columns);
+  --color-on-columns: var(--on-columns);
+  --color-zebra: var(--row-zebra);
+  --color-selected: var(--row-selected);
+  --color-accent: var(--accent);
+  --color-link: var(--link);
+  --color-field-border: var(--field-border);
+  --color-field-border-active: var(--field-border-active);
+  --color-button-text: var(--button-text);
+  --color-button-bg: var(--button-bg);
+  --color-series-objects: var(--series-objects);
+  --color-series-min: var(--series-min);
+  --color-series-median: var(--series-median);
+  --color-series-max: var(--series-max);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-tone-good-bg: var(--tone-good-bg);
+  --color-tone-good-ic: var(--tone-good-ic);
+  --color-tone-conditional-bg: var(--tone-conditional-bg);
+  --color-tone-conditional-ic: var(--tone-conditional-ic);
+  --color-tone-bad-bg: var(--tone-bad-bg);
+  --color-tone-bad-ic: var(--tone-bad-ic);
+  --color-scrim: var(--scrim);
+  --shadow-popover: var(--shadow-popup);
+  --radius-control: var(--radius-md);
+  --radius-card: var(--radius-lg);
+  --radius-round: var(--radius-pill);
+  --animate-result-in: result-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+html,
+body {
+  overscroll-behavior-y: contain;
+}
+
+/* Always reserve the scrollbar track: Chrome ignores scrollbar-gutter once
+   ::-webkit-scrollbar is styled, so a closed form (no scroll) shifted 8px sideways
+   when a section opened. */
+html {
+  overflow-y: scroll;
+}
+
+@media (width < 48rem) {
+  html {
+    scroll-padding-bottom: 8rem;
+  }
+}
+
+button,
+[role='tab'],
+[role='menuitem'] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@keyframes result-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+body {
+  background: var(--page-bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+
+@supports selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: auto;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--field-border);
+    border-radius: var(--radius-pill);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+  }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--field-border) transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,121 @@
+syntax = "proto3";
+
+package downloads.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Journal of Excel exports. Metadata lives forever; the file itself only until
+// `file_expires_at`. Messages may carry a file of up to 16 MiB, so clients and
+// servers raise the gRPC message limit to 16 MiB plus headroom.
+service DownloadService {
+  // Stores one export with its file. INVALID_ARGUMENT for a malformed
+  // user_id, empty email or file name, params_json that is not JSON, or an
+  // empty or oversized file.
+  rpc Record(RecordRequest) returns (Download);
+
+  // One page of the journal, newest first, filtered by user and by email
+  // substring. INVALID_ARGUMENT: limit outside 1..=10, negative offset,
+  // trimmed query shorter than 3 characters (empty means no filter),
+  // user_id that is not a UUID (empty means all users).
+  rpc List(ListRequest) returns (ListResponse);
+
+  // The stored file. NOT_FOUND: no such record; FAILED_PRECONDITION: the file
+  // expired or was removed; INVALID_ARGUMENT: id is not a UUID.
+  rpc GetFile(GetFileRequest) returns (FileResponse);
+
+  // Totals, the last 30 days (UTC, oldest first, zeros included) and the ten
+  // most active users.
+  rpc Summary(SummaryRequest) returns (SummaryResponse);
+
+  // Download counts of the given users (at most 10; users without downloads
+  // get 0). INVALID_ARGUMENT: more than 10 ids or an id that is not a UUID.
+  rpc CountByUsers(CountByUsersRequest) returns (CountByUsersResponse);
+}
+
+message RecordRequest {
+  // UUID.
+  string user_id = 1;
+  // Snapshot of the user's email at export time.
+  string user_email = 2;
+  int64 catalog_version = 3;
+  // JSON of the calculation form values.
+  string params_json = 4;
+  string file_name = 5;
+  bytes file = 6;
+}
+
+message Download {
+  // UUID.
+  string id = 1;
+  // UUID.
+  string user_id = 2;
+  string user_email = 3;
+  google.protobuf.Timestamp created_at = 4;
+  int64 catalog_version = 5;
+  string params_json = 6;
+  string file_name = 7;
+  int64 size_bytes = 8;
+  google.protobuf.Timestamp file_expires_at = 9;
+  // The file is still stored and not expired.
+  bool file_available = 10;
+}
+
+message ListRequest {
+  string user_id = 1;
+  string query = 2;
+  int64 limit = 3;
+  int64 offset = 4;
+}
+
+message ListResponse {
+  repeated Download items = 1;
+  // Rows matching the filter, regardless of the page.
+  int64 total = 2;
+}
+
+message GetFileRequest {
+  // UUID.
+  string id = 1;
+}
+
+message FileResponse {
+  string file_name = 1;
+  bytes data = 2;
+}
+
+message SummaryRequest {}
+
+message SummaryResponse {
+  int64 total_downloads = 1;
+  // Distinct users with at least one download.
+  int64 active_users = 2;
+  // Bytes of files that are still stored.
+  int64 stored_bytes = 3;
+  // Exactly 30 entries, oldest first, the last one is today (UTC).
+  repeated DayCount per_day = 4;
+  // Up to 10 entries, most downloads first, ties by email.
+  repeated UserCount top_users = 5;
+  // How many days a stored file lives before it is purged.
+  int32 retention_days = 6;
+}
+
+message DayCount {
+  // YYYY-MM-DD.
+  string date = 1;
+  int64 count = 2;
+}
+
+message UserCount {
+  // UUID.
+  string user_id = 1;
+  string user_email = 2;
+  int64 count = 3;
+}
+
+message CountByUsersRequest {
+  repeated string user_ids = 1;
+}
+
+message CountByUsersResponse {
+  repeated UserCount counts = 1;
+}

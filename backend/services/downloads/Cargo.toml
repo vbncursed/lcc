@@ -1,0 +1,29 @@
+[package]
+name = "downloads"
+description = "Journal of Excel exports with time-limited file storage (gRPC + Postgres)"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+common = { path = "../../common" }
+proto = { path = "../../proto" }
+tokio.workspace = true
+tonic.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+serde_json.workspace = true
+anyhow = "1"
+chrono = "0.4"
+uuid = { version = "1", features = ["v4"] }
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres", "json", "migrate", "macros", "chrono", "uuid"] }
+
+[dev-dependencies]
+tokio-stream = { version = "0.1", features = ["net"] }
+testcontainers = "0.27.3"
+testkit = { path = "../../testkit" }
+testcontainers-modules = { version = "0.15", features = ["postgres"] }
+
+[lints]
+workspace = true

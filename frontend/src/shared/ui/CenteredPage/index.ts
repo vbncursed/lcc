@@ -1,0 +1,1 @@
+export { CenteredPage } from './CenteredPage'

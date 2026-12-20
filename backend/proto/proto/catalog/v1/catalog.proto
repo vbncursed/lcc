@@ -1,0 +1,88 @@
+syntax = "proto3";
+
+package catalog.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+// Versioned reference data: norms, price assumptions, CAPEX/OPEX bases, rates
+// and the form schema. A version is an immutable snapshot; exactly one version
+// is active and new assessments are created on it.
+//
+// Decimal values (money, rates, non-integer numbers) inside Struct payloads are
+// encoded as decimal strings (string_value), never as number_value, which is
+// a binary double.
+service CatalogService {
+  // Lists all versions, newest first.
+  rpc ListVersions(google.protobuf.Empty) returns (VersionList);
+
+  // Returns the active version. FAILED_PRECONDITION if none is active yet.
+  rpc GetActiveVersion(google.protobuf.Empty) returns (Version);
+
+  // Returns the form schema of the requested version.
+  // NOT_FOUND for an unknown version; FAILED_PRECONDITION if the active
+  // version is requested and none is active.
+  rpc GetFormSchema(VersionRef) returns (FormSchema);
+
+  // Returns the full reference-data snapshot of the requested version; used
+  // only by calc. Errors as in GetFormSchema.
+  rpc GetSnapshot(VersionRef) returns (Snapshot);
+
+  // Returns the PAT applicability matrix (single document, replaced
+  // wholesale). FAILED_PRECONDITION if no matrix has been loaded yet.
+  rpc GetMatrix(google.protobuf.Empty) returns (Matrix);
+}
+
+// Selects a catalog version.
+message VersionRef {
+  // Version id; absent means the active version.
+  optional int64 version = 1;
+}
+
+// Catalog version metadata.
+message Version {
+  int64 id = 1;
+  google.protobuf.Timestamp created_at = 2;
+  // Where the data came from, e.g. "Excel, 06.2026".
+  string source = 3;
+  // Whether this is the active version.
+  bool active = 4;
+}
+
+message VersionList {
+  repeated Version versions = 1;
+}
+
+// Data-driven description of the calculation form.
+message FormSchema {
+  // Version the schema belongs to (resolved when the request omitted it).
+  int64 version = 1;
+  // Form fields with their ids, kinds, options, defaults, dependencies and
+  // hints. Field ids are the keys of calc params.
+  google.protobuf.Struct schema = 2;
+}
+
+// All reference tables of one version.
+message Snapshot {
+  // Version the snapshot belongs to (resolved when the request omitted it).
+  int64 version = 1;
+  // Tables keyed by table name.
+  map<string, Table> tables = 2;
+}
+
+// One reference table.
+message Table {
+  // Rows in source order; each row maps column name to cell value.
+  repeated google.protobuf.Struct rows = 1;
+}
+
+// PAT applicability matrix as one document.
+message Matrix {
+  // Where the data came from, e.g. the workbook name.
+  string source = 1;
+  // When the matrix was last replaced.
+  google.protobuf.Timestamp updated_at = 2;
+  // Matrix sheets and tables.
+  google.protobuf.Struct data = 3;
+}

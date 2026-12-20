@@ -1,0 +1,43 @@
+[package]
+name = "gateway"
+description = "HTTP/JSON gateway (the only public service): JWT, OpenAPI, Scalar"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+common = { path = "../../common" }
+export-model = { path = "../../export-model" }
+proto = { path = "../../proto" }
+tokio = { workspace = true, features = ["time", "sync"] }
+axum.workspace = true
+tonic.workspace = true
+prost-types.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+rust_decimal.workspace = true
+anyhow = "1"
+chrono = "0.4"
+uuid = { version = "1", features = ["v4"] }
+jsonwebtoken = { version = "12", default-features = false, features = ["rust_crypto", "use_pem"] }
+utoipa = { version = "6", features = ["uuid"] }
+utoipa-axum = "0.3"
+utoipa-scalar = { version = "0.4", features = ["axum"] }
+redis = { version = "1.8.3", default-features = false, features = ["tokio-comp", "connection-manager"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+tokio-stream = { version = "0.1", features = ["net"] }
+ed25519-dalek = { version = "3", features = ["pkcs8", "pem"] }
+base64 = "0.23"
+http-body-util = "0.1"
+tracing-subscriber.workspace = true
+testcontainers = "0.27.3"
+testkit = { path = "../../testkit" }
+testcontainers-modules = { version = "0.15", features = ["redis"] }
+
+[lints]
+workspace = true

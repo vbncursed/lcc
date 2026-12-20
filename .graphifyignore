@@ -1,0 +1,7 @@
+# Not project knowledge: agent ledgers, owner's PDF mockup, binary assets, big formula fixture.
+.superpowers/
+*.pdf
+frontend/public/
+frontend/src/shared/assets/
+backend/xlcalc/tests/fixtures/formulas.txt
+frontend/.yarn/

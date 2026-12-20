@@ -1,0 +1,13 @@
+[package]
+name = "xlcalc"
+description = "Small evaluator of Excel formulas: addresses, parser, printer, reference translation"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+
+[lints]
+workspace = true

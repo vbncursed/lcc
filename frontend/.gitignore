@@ -1,0 +1,18 @@
+# Yarn 4 (node-modules linker): only .yarn/releases is tracked.
+.yarn/*
+!.yarn/releases
+.pnp.*
+
+node_modules
+dist
+dist-ssr
+coverage
+test-results
+playwright-report
+*.local
+*.log
+
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store

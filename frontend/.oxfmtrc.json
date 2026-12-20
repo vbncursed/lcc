@@ -1,0 +1,59 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": false,
+  "singleQuote": true,
+  "jsxSingleQuote": false,
+  "printWidth": 100,
+  "tabWidth": 2,
+  "useTabs": false,
+  "trailingComma": "all",
+  "arrowParens": "always",
+  "bracketSpacing": true,
+  "bracketSameLine": false,
+  "quoteProps": "as-needed",
+  "endOfLine": "lf",
+  "insertFinalNewline": true,
+  "objectWrap": "preserve",
+  "proseWrap": "preserve",
+  "sortPackageJson": true,
+  "sortImports": {
+    "newlinesBetween": true,
+    "groups": [
+      ["side_effect"],
+      ["type-builtin", "type-external"],
+      ["value-builtin", "value-external"],
+      "type-internal",
+      "value-internal",
+      ["type-parent", "type-sibling", "type-index"],
+      ["value-parent", "value-sibling", "value-index"],
+      "unknown"
+    ],
+    "internalPattern": ["@/"]
+  },
+  "sortTailwindcss": {
+    "stylesheet": "./src/app/styles/index.css",
+    "functions": ["cn", "clsx"]
+  },
+  "ignorePatterns": [
+    "src/shared/api/generated",
+    ".yarn",
+    "dist",
+    "coverage",
+    "node_modules",
+    "yarn.lock"
+  ],
+  "overrides": [
+    {
+      "files": ["*.md"],
+      "options": {
+        "proseWrap": "preserve"
+      }
+    },
+    {
+      "files": ["*.json"],
+      "options": {
+        "printWidth": 80
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+[package]
+name = "testkit"
+description = "Dev-only helpers: start Postgres/Redis test containers and wait until they accept connections"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tokio = { workspace = true, features = ["time"] }
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres"] }
+testcontainers = "0.27.3"
+testcontainers-modules = { version = "0.15", features = ["postgres", "redis"] }
+
+[lints]
+workspace = true

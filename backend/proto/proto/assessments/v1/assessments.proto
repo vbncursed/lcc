@@ -1,0 +1,115 @@
+syntax = "proto3";
+
+package assessments.v1;
+
+import "calc/v1/calc.proto";
+import "google/protobuf/struct.proto";
+
+// Saved assessments. An assessment has numbered versions; each number is
+// pinned to the catalog version it was created on.
+//
+// Every call is made on behalf of the user whose UUID is in the `x-user-id`
+// gRPC metadata entry (set by the gateway); UNAUTHENTICATED if it is missing.
+// Assessments of other users are reported as NOT_FOUND.
+service AssessmentService {
+  // Creates an assessment owned by the caller with number 1, pinned to the
+  // active catalog version and given the initial status. The returned
+  // assessment has no result.
+  rpc Create(CreateRequest) returns (Assessment);
+
+  // Returns the latest number of an assessment with result calculated on its
+  // pinned catalog version (never on a newer active one).
+  rpc Get(GetRequest) returns (Assessment);
+
+  // Lists the caller's own assessments, latest number of each, without
+  // results.
+  rpc List(ListRequest) returns (ListResponse);
+
+  // Replaces the editable fields of the latest number; the catalog version
+  // stays the same. The returned assessment has no result.
+  rpc Update(UpdateRequest) returns (Assessment);
+
+  // Creates the next number of the assessment (number + 1) from the latest
+  // one, pinned to the currently active catalog version. The returned
+  // assessment has no result.
+  rpc Recalculate(RecalculateRequest) returns (Assessment);
+}
+
+message Assessment {
+  // UUID.
+  string id = 1;
+  // Owner's user UUID.
+  string owner_id = 2;
+  string title = 3;
+  // Version number of the assessment, starting at 1.
+  int32 number = 4;
+  // Catalog version this number is pinned to.
+  int64 catalog_version = 5;
+  // Calculation form values, as in calc.v1.CalculateRequest.params.
+  google.protobuf.Struct params = 6;
+  // Project passport values keyed by passport field ids; decimal values are
+  // encoded as decimal strings.
+  google.protobuf.Struct passport = 7;
+  // Workflow status label, e.g. "draft".
+  string status = 8;
+  // Calculation result; set only by Get.
+  optional calc.v1.CalculateResponse result = 9;
+  // Set by Get instead of `result` when calc reports that the saved inputs
+  // cannot be evaluated (FAILED_PRECONDITION or INVALID_ARGUMENT). Mutually
+  // exclusive with `result`.
+  optional ResultError result_error = 10;
+}
+
+// Why the result of an assessment is absent. The message is fixed and
+// generic; the calc status message is never copied into it.
+message ResultError {
+  // "not_calculable" (calc FAILED_PRECONDITION) or "invalid_inputs"
+  // (calc INVALID_ARGUMENT).
+  string code = 1;
+  string message = 2;
+}
+
+message CreateRequest {
+  string title = 1;
+  google.protobuf.Struct params = 2;
+  google.protobuf.Struct passport = 3;
+}
+
+message GetRequest {
+  // Assessment UUID.
+  string id = 1;
+  // When true, the service returns the assessment without calling calc;
+  // `result` is left unset.
+  bool skip_result = 2;
+}
+
+// The owner is taken from the `x-user-id` metadata, not from the message.
+message ListRequest {
+  // Page size: 0 means 50; at most 200 (INVALID_ARGUMENT above).
+  int32 limit = 1;
+  int32 offset = 2;
+}
+
+message ListResponse {
+  // Newest first.
+  repeated Assessment assessments = 1;
+}
+
+// Full replacement of the editable fields.
+message UpdateRequest {
+  // Assessment UUID.
+  string id = 1;
+  string title = 2;
+  google.protobuf.Struct params = 3;
+  google.protobuf.Struct passport = 4;
+  string status = 5;
+  // Catalog version the caller validated `params` against. When set and the
+  // latest number is pinned to another version (a concurrent recalculation),
+  // the update is rejected with ABORTED instead of writing unvalidated data.
+  optional int64 expected_catalog_version = 6;
+}
+
+message RecalculateRequest {
+  // Assessment UUID.
+  string id = 1;
+}

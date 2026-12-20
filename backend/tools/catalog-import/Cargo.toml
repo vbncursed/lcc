@@ -1,0 +1,35 @@
+[package]
+name = "catalog-import"
+description = "Imports the source Excel workbook into a new immutable catalog version"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+catalog = { path = "../../services/catalog" }
+tokio.workspace = true
+thiserror.workspace = true
+xlcalc = { path = "../../xlcalc" }
+export-model = { path = "../../export-model" }
+serde.workspace = true
+serde_json.workspace = true
+rust_decimal.workspace = true
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+quick-xml = "0.42"
+zip = "9"
+flate2 = "1"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres"] }
+
+[dev-dependencies]
+proto = { path = "../../proto" }
+tonic.workspace = true
+prost-types.workspace = true
+testkit = { path = "../../testkit" }
+testcontainers = "0.27.3"
+testcontainers-modules = { version = "0.15", features = ["postgres"] }
+tempfile = "3"
+
+[lints]
+workspace = true

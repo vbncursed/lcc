@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+package calc.v1;
+
+import "google/protobuf/struct.proto";
+
+// Life-cycle cost (LCC) calculation for two pipeline variants: GPAT (flexible
+// polymer-reinforced pipe) and steel. Stateless; reference data comes from
+// catalog.
+service CalcService {
+  // Calculates both variants on the requested catalog version, or on the
+  // active one when catalog_version is absent.
+  // INVALID_ARGUMENT for malformed params; NOT_FOUND for an unknown catalog
+  // version; FAILED_PRECONDITION when the catalog does not cover the given
+  // combination of params (values are never substituted with zeros).
+  rpc Calculate(CalculateRequest) returns (CalculateResponse);
+
+  // Builds an Excel workbook (.xlsx) for the same inputs: three sheets of the
+  // cost model with the user's inputs and the values the model computed for
+  // them. Errors: INVALID_ARGUMENT for params that fail validation as in
+  // Calculate, or free text that cannot be written to the file (names the
+  // field); NOT_FOUND for an unknown catalog version; FAILED_PRECONDITION when
+  // the catalog has no export template, does not cover the params, or the
+  // model cannot be evaluated for them (a generic message; details stay in
+  // the log); INTERNAL for a broken template or a finding of the
+  // forbidden-content scan (details stay in the log).
+  rpc Export(ExportRequest) returns (ExportResponse);
+}
+
+message CalculateRequest {
+  // Form values keyed by form schema field ids (see catalog.v1.FormSchema).
+  // Decimal values are encoded as decimal strings (string_value), never as
+  // number_value.
+  google.protobuf.Struct params = 1;
+  // Catalog version to calculate on; absent means the active version.
+  optional int64 catalog_version = 2;
+}
+
+message CalculateResponse {
+  // Catalog version actually used (resolved when the request omitted it).
+  int64 catalog_version = 1;
+  VariantResult gpat = 2;
+  VariantResult steel = 3;
+  // For each form field id (see catalog.v1.FormSchema) an object
+  // { "default"?: string, "effective"?: string | list<string> }: the values
+  // for the user's inputs as computed by the model. Numbers are decimal
+  // strings, text is as is, a series is a list of 10 strings. "default" is
+  // present only for override fields; a field the model cannot show has no
+  // "effective".
+  google.protobuf.Struct fields = 4;
+}
+
+// Totals for one variant. Every amount is a decimal string in thousand rubles
+// with "." as the separator and no grouping, e.g. "139266.75".
+message VariantResult {
+  // Capital expenditures (CAPEX), total.
+  string capex = 1;
+  // CAPEX share for construction and installation works.
+  string capex_smr = 2;
+  // CAPEX share for materials and equipment.
+  string capex_mtr = 3;
+  // Operating expenditures (OPEX).
+  string opex = 4;
+  string other_expenses = 5;
+  string other_income = 6;
+  string taxes = 7;
+  string profit_payments = 8;
+  // Life-cycle cost.
+  string lcc = 9;
+  // Discounted life-cycle cost.
+  string lcc_d = 10;
+  // Cost items keyed by item id; values are decimal strings as above.
+  map<string, string> breakdown = 11;
+}
+
+message ExportRequest {
+  // Same params as CalculateRequest.params.
+  google.protobuf.Struct params = 1;
+  // Catalog version to export on; absent means the active version.
+  optional int64 catalog_version = 2;
+}
+
+message ExportResponse {
+  // The workbook: an .xlsx package, deterministic for the same inputs.
+  bytes xlsx = 1;
+  // Suggested file name, "lcc-<YYYY-MM-DD>.xlsx" (UTC date of the build).
+  string file_name = 2;
+  // Catalog version actually used (resolved when the request omitted it).
+  int64 catalog_version = 3;
+  // Effective form values used in the workbook, keyed by field id.
+  google.protobuf.Struct effective_params = 4;
+}

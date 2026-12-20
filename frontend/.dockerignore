@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+.git
+.env*
+.yarn/cache
+.yarn/install-state.gz
+e2e
+*.log
+.superpowers

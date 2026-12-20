@@ -1,0 +1,110 @@
+SUM(A1:A10)
+SUM($A$1:$A$10)
+SUM(A1,B2,C3)
+SUM(A1:B2,C3:D4)
+AVERAGE(B2:B20)
+ABS(A1-B1)
+ABS(-A1)
+ROUND(A1*1.2,2)
+ROUND(A1/B1,0)
+ROUNDUP(A1,0)
+ROUNDUP((C5/0.5)+1,0)
+0.001/(1)*(ROUNDUP(('2. Модель'!$C$28/0.5)+1,0))
+ROUNDUP(A1/B1,0)*C1+D1
+IF(A1>0,A1,0)
+IF(A1=0,100%,100%/B2)
+IF(A1="",0,A1)
+IF(OR(A1=1,A1=2),B1,C1)
+IF(AND(A1>0,B1>0),A1*B1,0)
+IF(AND(A1>0,OR(B1="да",B1="нет")),1,0)
+IF(A1>0,IF(B1>0,IF(C1>0,1,2),3),4)
+IF(C22="Нефть / Газ",'2. Модель'!$C$22*1.1,'2. Модель'!$C$23)
+IF(C22="Нефть / Газ","Нефть","Газ")&" ("&D22&")"
+OR(A1>1,B1<2,C1<>3)
+AND(A1>=1,B1<=2)
+OR(A1=TRUE,B1=FALSE)
+CONCATENATE(A1,B1,C1)
+CONCATENATE(A1," ",B1)
+CONCATENATE("a""b",A1)
+RIGHT(A1,2)
+RIGHT(CONCATENATE(A1,B1),3)
+VLOOKUP(A1,$D$1:$F$100,2,0)
+VLOOKUP(A1,$D$1:$F$100,2,FALSE)
+VLOOKUP($B5,Нормативы!$B$124:$K$137,3,FALSE)
+VLOOKUP(C5,'3.1 Расчет САРЕХ ПАТ'!$A$1:$H$500,5,0)
+VLOOKUP(A1&B1,'Сборник расценок'!$A:$O,8,0)
+VLOOKUP(A1,$D:$F,2,0)*1.2
+HLOOKUP(A1,$B$1:$Z$5,2,0)
+HLOOKUP("итого",Нормативы!$A$1:$Z$3,3,FALSE)
+SUMIF(A1:A10,">5",B1:B10)
+SUMIF(A1:A10,C1,B1:B10)
+SUMIF($A:$A,"<>x",$B:$B)
+SUMIFS(F:F,A:A,C1)
+SUMIFS('3.1 Расчет САРЕХ ПАТ'!F:F,'3.1 Расчет САРЕХ ПАТ'!A:A,$A5,'3.1 Расчет САРЕХ ПАТ'!B:B,"*газ*")
+SUMIFS($F:$F,$A:$A,C1,$B:$B,D1)
+SUMIFS(F1:F100,A1:A100,">="&C1)
+SUMPRODUCT(A1:A10,B1:B10)
+SUMPRODUCT($A$1:$A$10,$B$1:$B$10)*C1
+SUMPRODUCT(A1:A3,B1:B3)/SUM(B1:B3)
+A1+B1
+A1-B1*C1
+(A1+B1)*C1
+A1/(B1-C1)
+A1^2
+2^3^2
+-A1
+-2^2
+--A1
++A1
+-(A1+B1)
+-(A1)^2
+2^-1
+100%
+50%*A1
+-5%
+A1%%
+(A1+1)%
+1.5E-2
+1E3
+1.5e+10
+0.5
+.5
+1000000
+"text"
+""
+"a""b"
+TRUE
+FALSE
+#REF!
+#N/A
+A1+#DIV/0!
+IF(A1=0,#N/A,A1)
+A1=B1
+A1<>B1
+1<2=TRUE
+A1<B1
+A1>B1
+A1<=B1
+A1>=B1
+A1&B1
+1+2*3&"x"
+A1&"-"&B1&"-"&C1
+$A$1
+$A1
+A$1
+XFD1048576
+Sheet1!A1
+Sheet1!A1:B2
+'2. Модель'!$C$22
+'O''Brien'!A1
+'3.1 Расчет САРЕХ ПАТ'!$A$5
+Нормативы!$B$124:$K$137
+'3.1 Расчет САРЕХ ПАТ'!F:F
+'3.1 Расчет САРЕХ ПАТ'!$F:$G
+1:1
+$1:$3
+'2. Модель'!5:7
+SUM(1:1)
+SUM('2. Модель'!$C$22:$C$30)*'2. Модель'!$D$4
+sum(a1:a3)
+ SUM( A1 , B1 ) 

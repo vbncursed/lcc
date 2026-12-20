@@ -1,0 +1,2937 @@
+{
+  "components": {
+    "schemas": {
+      "ActiveBody": {
+        "description": "Enables or disables an account.",
+        "properties": {
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "active"
+        ],
+        "type": "object"
+      },
+      "ApiError": {
+        "description": "Error body returned by every endpoint.",
+        "properties": {
+          "code": {
+            "description": "Machine-readable `snake_case` code, e.g. `invalid_argument`.",
+            "type": "string"
+          },
+          "details": {
+            "description": "Extra data, e.g. `{\"field\": \"p16\"}`; `null` when absent."
+          },
+          "message": {
+            "description": "Human-readable text.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "AssessmentDto": {
+        "description": "Saved assessment.",
+        "properties": {
+          "catalog_version": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "owner_id": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object"
+          },
+          "passport": {
+            "type": "object"
+          },
+          "result": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CalcResultDto",
+                "description": "Present only when fetching a single assessment, and absent when\n`result_error` is set."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result_error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ResultErrorDto",
+                "description": "Set instead of `result` when the saved inputs cannot be calculated."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "owner_id",
+          "title",
+          "number",
+          "catalog_version",
+          "params",
+          "passport",
+          "status"
+        ],
+        "type": "object"
+      },
+      "BlockDto": {
+        "description": "A part of a sheet, told apart by `kind`.",
+        "oneOf": [
+          {
+            "description": "A table; the first `header_rows` rows are headers.",
+            "properties": {
+              "caption": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "header_rows": {
+                "format": "int32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "kind": {
+                "enum": [
+                  "table"
+                ],
+                "type": "string"
+              },
+              "rows": {
+                "items": {
+                  "items": {
+                    "$ref": "#/components/schemas/CellDto"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "header_rows",
+              "rows",
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "heading"
+                ],
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "note"
+                ],
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "kind"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "CalcBody": {
+        "description": "Calculation request.",
+        "properties": {
+          "catalog_version": {
+            "description": "Catalog version; the active one when omitted. Only admins may name a\nversion other than the active one (others get 404).",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "params": {
+            "description": "Form values keyed by field id; numbers may be JSON numbers or numeric strings.",
+            "type": "object"
+          }
+        },
+        "required": [
+          "params"
+        ],
+        "type": "object"
+      },
+      "CalcResultDto": {
+        "description": "Calculation result for both variants.",
+        "properties": {
+          "catalog_version": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "fields": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FieldStateDto"
+            },
+            "description": "Model values for every form field, keyed by field id.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "gpat": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/VariantDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "steel": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/VariantDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "catalog_version",
+          "fields"
+        ],
+        "type": "object"
+      },
+      "CellDto": {
+        "description": "A table cell; a merged cell is kept only in its anchor position.",
+        "properties": {
+          "colspan": {
+            "format": "int32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "rowspan": {
+            "format": "int32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "tone": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ToneDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "CreateBody": {
+        "description": "New assessment.",
+        "properties": {
+          "params": {
+            "type": "object"
+          },
+          "passport": {
+            "description": "Passport values; JSON numbers are stored as exact decimal strings. Empty when omitted.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "params"
+        ],
+        "type": "object"
+      },
+      "CreateUserBody": {
+        "description": "New account (no `Debug`: it holds a password).",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "description": "At least 8 characters.",
+            "type": "string"
+          },
+          "role": {
+            "description": "`user` or `admin`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "role",
+          "password"
+        ],
+        "type": "object"
+      },
+      "CredentialsBody": {
+        "description": "Email and password.",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object"
+      },
+      "DayCountDto": {
+        "description": "Exports on one day.",
+        "properties": {
+          "count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "date": {
+            "description": "`YYYY-MM-DD`, UTC.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "count"
+        ],
+        "type": "object"
+      },
+      "DownloadDto": {
+        "description": "One journal entry.",
+        "properties": {
+          "catalog_version": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "created_at": {
+            "description": "RFC 3339, UTC.",
+            "type": "string"
+          },
+          "file_available": {
+            "description": "The file is still stored and not expired.",
+            "type": "boolean"
+          },
+          "file_expires_at": {
+            "description": "RFC 3339, UTC.",
+            "type": "string"
+          },
+          "file_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "params": {
+            "description": "Form values of the calculation.",
+            "type": "object"
+          },
+          "size_bytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "user_email": {
+            "description": "Email at export time.",
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "user_email",
+          "created_at",
+          "catalog_version",
+          "params",
+          "file_name",
+          "size_bytes",
+          "file_expires_at",
+          "file_available"
+        ],
+        "type": "object"
+      },
+      "DownloadsPageDto": {
+        "description": "One page of the journal.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DownloadDto"
+            },
+            "type": "array"
+          },
+          "total": {
+            "description": "Rows matching the filter, regardless of the page.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object"
+      },
+      "FieldKind": {
+        "description": "Value type of a field: `select` (one of `options`, or of `options_by` for\nthe parent's value), `number` (plain decimal, a JSON number or numeric\nstring) or `text` (free text).",
+        "enum": [
+          "select",
+          "number",
+          "text"
+        ],
+        "type": "string"
+      },
+      "FieldMode": {
+        "description": "How a field takes part in a calculation request.\n\nThe `derived` flag says where the default comes from: `derived: true` means\nthe backend computes the default from the user's inputs and the schema\ncarries no sample value (`initial` is null); `derived: false` means\n`initial` is the public default input.\n\n- `input`: the user enters a value; omit the key to use the default\n  (`initial` when present, otherwise the value computed by the backend).\n- `reference`: read-only, never accepted from clients (`read_only`).\n- `override`: the user MAY send only an alternative value to replace the\n  default; omit the key to keep the default.\n- `series`: ten shares (an array of 10 strings) instead of one value.",
+        "enum": [
+          "input",
+          "reference",
+          "override",
+          "series"
+        ],
+        "type": "string"
+      },
+      "FieldStateDto": {
+        "description": "Model state of one form field.",
+        "properties": {
+          "default": {
+            "description": "The model's own value; present only for override fields.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "effective": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FieldValue",
+                "description": "The value in effect for the submitted inputs; `null` when the model\nhas none to show."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hint": {
+            "description": "Current safe model description, when available.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "FieldValue": {
+        "description": "Value of a form field as the model computed it: one string (decimal\nnumber or text), or ten strings for a `series` field.",
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        ]
+      },
+      "FormFieldDto": {
+        "description": "One form field.",
+        "properties": {
+          "advanced": {
+            "description": "Shown only in the advanced view of the form.",
+            "type": "boolean"
+          },
+          "derived": {
+            "description": "Value is computed by the backend from the user's inputs; the schema\ncarries no sample value.",
+            "type": "boolean"
+          },
+          "group": {
+            "description": "Section of the form.",
+            "type": "string"
+          },
+          "hint": {
+            "description": "Help text; may be empty.",
+            "type": "string"
+          },
+          "hint_by": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HintBy",
+                "description": "Help text selected by another field, if available."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hint_static": {
+            "description": "The hint is a verified parameter-independent literal.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "Key to use in `params`, e.g. `p25`.",
+            "type": "string"
+          },
+          "initial": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Initial",
+                "description": "Default value: a string, or an array of 10 strings for `series`.\nAbsent (`null`) for derived fields: the schema carries no sample value."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FieldKind"
+          },
+          "label": {
+            "type": "string"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/FieldMode"
+          },
+          "number_format": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NumberFormat",
+                "description": "Excel number format, when available."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "options": {
+            "description": "Allowed values of a select; empty means unrestricted.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "options_by": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OptionsBy",
+                "description": "Present when the allowed values depend on another field."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "row": {
+            "description": "Row number on the form.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "subgroup": {
+            "description": "Subsection within the group.",
+            "type": "string"
+          },
+          "value_by": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HintBy",
+                "description": "Read-only value selected by another field, if available."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "row",
+          "group",
+          "subgroup",
+          "label",
+          "hint",
+          "mode",
+          "kind",
+          "options",
+          "derived",
+          "advanced"
+        ],
+        "type": "object"
+      },
+      "FormSchemaBody": {
+        "description": "Body of form schema v2.",
+        "properties": {
+          "fields": {
+            "description": "Fields in display order.",
+            "items": {
+              "$ref": "#/components/schemas/FormFieldDto"
+            },
+            "type": "array"
+          },
+          "schema_version": {
+            "description": "Always `2`.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "fields"
+        ],
+        "type": "object"
+      },
+      "FormSchemaDto": {
+        "description": "Form schema of a catalog version.",
+        "properties": {
+          "schema": {
+            "$ref": "#/components/schemas/FormSchemaBody"
+          },
+          "version": {
+            "description": "Catalog version the schema belongs to.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "schema"
+        ],
+        "type": "object"
+      },
+      "HintBy": {
+        "description": "Public help text selected by the value of another field.",
+        "properties": {
+          "depends_on": {
+            "type": "string"
+          },
+          "map": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "depends_on",
+          "map"
+        ],
+        "type": "object"
+      },
+      "Initial": {
+        "description": "Initial value: one string, or ten strings for a `series` field.",
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        ]
+      },
+      "MatrixDto": {
+        "description": "The PAT applicability matrix.",
+        "properties": {
+          "sheets": {
+            "items": {
+              "$ref": "#/components/schemas/SheetDto"
+            },
+            "type": "array"
+          },
+          "source": {
+            "description": "File the matrix was loaded from.",
+            "type": "string"
+          },
+          "updated_at": {
+            "description": "When it was loaded (RFC 3339, UTC).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "updated_at",
+          "sheets"
+        ],
+        "type": "object"
+      },
+      "NumberFormat": {
+        "description": "Display units for a numeric value; API values remain unscaled.",
+        "enum": [
+          "number",
+          "percent",
+          "unknown"
+        ],
+        "type": "string"
+      },
+      "OptionsBy": {
+        "description": "Options of a field that depend on the value of another field.",
+        "properties": {
+          "depends_on": {
+            "description": "Id of the parent field.",
+            "type": "string"
+          },
+          "map": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "description": "Allowed values keyed by the parent's value. The parent's value in the\nsame request is used, or the parent's `initial` when it is not sent.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "depends_on",
+          "map"
+        ],
+        "type": "object"
+      },
+      "ResetPasswordBody": {
+        "description": "New password for an account (no `Debug`: it holds a password).",
+        "properties": {
+          "new_password": {
+            "description": "At least 8 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "new_password"
+        ],
+        "type": "object"
+      },
+      "ResultErrorDto": {
+        "description": "Why an assessment has no calculated result.",
+        "properties": {
+          "code": {
+            "description": "Enum-like string: `not_calculable` (the catalog version or inputs do\nnot allow evaluation) or `invalid_inputs` (calc rejected the saved\ninputs).",
+            "example": "not_calculable",
+            "type": "string"
+          },
+          "message": {
+            "description": "Fixed human-readable text; never contains calc diagnostics.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "SheetDto": {
+        "description": "One sheet of the matrix.",
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/BlockDto"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "blocks"
+        ],
+        "type": "object"
+      },
+      "SummaryDto": {
+        "description": "Totals for the dashboard.",
+        "properties": {
+          "active_users": {
+            "description": "Users with at least one export.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "per_day": {
+            "description": "Last 30 days, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/DayCountDto"
+            },
+            "type": "array"
+          },
+          "retention_days": {
+            "description": "Days a stored file lives before it is purged.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "stored_bytes": {
+            "description": "Bytes of files still stored.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "top_users": {
+            "description": "Up to 10 users, most exports first.",
+            "items": {
+              "$ref": "#/components/schemas/UserCountDto"
+            },
+            "type": "array"
+          },
+          "total_downloads": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_downloads",
+          "active_users",
+          "stored_bytes",
+          "per_day",
+          "top_users",
+          "retention_days"
+        ],
+        "type": "object"
+      },
+      "TokenPairDto": {
+        "description": "Access token. The refresh token travels only in the `HttpOnly` cookie.",
+        "properties": {
+          "access_expires_at": {
+            "description": "Expiry of the access token (RFC 3339, UTC).",
+            "type": "string"
+          },
+          "access_token": {
+            "description": "JWT for `Authorization: Bearer`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "access_expires_at"
+        ],
+        "type": "object"
+      },
+      "ToneDto": {
+        "description": "Applicability colour of a cell.",
+        "enum": [
+          "good",
+          "conditional",
+          "bad"
+        ],
+        "type": "string"
+      },
+      "UpdateBody": {
+        "description": "Full replacement of the editable fields.",
+        "properties": {
+          "params": {
+            "type": "object"
+          },
+          "passport": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "params",
+          "status"
+        ],
+        "type": "object"
+      },
+      "UserCountDto": {
+        "description": "A user and their export count.",
+        "properties": {
+          "count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "user_email": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "user_email",
+          "count"
+        ],
+        "type": "object"
+      },
+      "UserDto": {
+        "description": "A user account as shown to admins; never carries password data.",
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "description": "RFC 3339, UTC.",
+            "type": "string"
+          },
+          "downloads_count": {
+            "description": "Exports made by the user; `null` while the journal is unavailable.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "email": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "role": {
+            "description": "`user` or `admin`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "role",
+          "active",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "UsersPageDto": {
+        "description": "One page of users.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UserDto"
+            },
+            "type": "array"
+          },
+          "total": {
+            "description": "Users matching the filter, regardless of the page.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object"
+      },
+      "VariantDto": {
+        "description": "Totals of one pipeline variant; amounts are decimal strings, thousand rubles.",
+        "properties": {
+          "breakdown": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "capex": {
+            "type": "string"
+          },
+          "capex_mtr": {
+            "type": "string"
+          },
+          "capex_smr": {
+            "type": "string"
+          },
+          "lcc": {
+            "type": "string"
+          },
+          "lcc_d": {
+            "type": "string"
+          },
+          "opex": {
+            "type": "string"
+          },
+          "other_expenses": {
+            "type": "string"
+          },
+          "other_income": {
+            "type": "string"
+          },
+          "profit_payments": {
+            "type": "string"
+          },
+          "taxes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "capex",
+          "capex_smr",
+          "capex_mtr",
+          "opex",
+          "other_expenses",
+          "other_income",
+          "taxes",
+          "profit_payments",
+          "lcc",
+          "lcc_d",
+          "breakdown"
+        ],
+        "type": "object"
+      },
+      "VersionDto": {
+        "description": "Catalog version metadata.",
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "description": "RFC 3339, UTC.",
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "source",
+          "active"
+        ],
+        "type": "object"
+      },
+      "XlsxFile": {
+        "format": "binary",
+        "type": "string"
+      }
+    },
+    "securitySchemes": {
+      "bearer_auth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "HTTP/JSON gateway for the life-cycle cost calculator.",
+    "license": {
+      "name": ""
+    },
+    "title": "LCC calculator API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/admin/downloads": {
+      "get": {
+        "operationId": "list_downloads",
+        "parameters": [
+          {
+            "description": "Only this user's exports (UUID).",
+            "in": "query",
+            "name": "user_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Substring of the email (at least 3 characters).",
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page size, 1 to 10; 10 when omitted.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Rows to skip.",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadsPageDto"
+                }
+              }
+            },
+            "description": "Journal page"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad filter or page"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Admin role required"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ],
+        "summary": "One page of the journal, newest first.",
+        "tags": [
+          "downloads"
+        ]
+      }
+    },
+    "/api/v1/admin/downloads/summary": {
+      "get": {
+        "operationId": "downloads_summary",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryDto"
+                }
+              }
+            },
+            "description": "Totals"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Admin role required"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ],
+        "summary": "Totals, the last 30 days and the ten most active users.",
+        "tags": [
+          "downloads"
+        ]
+      }
+    },
+    "/api/v1/admin/downloads/{id}/file": {
+      "get": {
+        "operationId": "download_file",
+        "parameters": [
+          {
+            "description": "Journal entry UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/XlsxFile"
+                }
+              }
+            },
+            "description": "The workbook"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Malformed id"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Admin role required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "No such entry"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Retention period over or file removed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ],
+        "summary": "The stored workbook of one export.",
+        "tags": [
+          "downloads"
+        ]
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "operationId": "list_users",
+        "parameters": [
+          {
+            "description": "Case-insensitive substring of the email.",
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "`user` or `admin`; every role when omitted.",
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page size, 1 to 10; 10 when omitted.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Users to skip.",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsersPageDto"
+                }
+              }
+            },
+            "description": "Users"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unknown role, bad page or query under 3 characters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Admin role required"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ],
+        "summary": "One page of users, oldest first, with their export counts.",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "create_user",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Malformed email, weak password or unknown role"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Admin role required"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Email already taken"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ],
+        "summary": "Create an account with the given role and password.",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/active": {
+      "post": {
+        "operationId": "set_active",
+        "parameters": [
+          {
+            "description": "User UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActiveBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              }
+            },
+            "description": "Updated user"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Malformed id"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Admin role required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "No such user"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Self-disable or last active admin"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable or sessions not revoked; repeat the request"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ],
+        "summary": "Enable or disable a user; disabling ends all their sessions. Idempotent:\non 503 repeat the call. An admin cannot disable themselves, nor the last active admin.",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/reset-password": {
+      "post": {
+        "operationId": "reset_password",
+        "parameters": [
+          {
+            "description": "User UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Password changed, sessions ended"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Weak password or malformed id"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Admin role required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "No such user"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable or sessions not revoked; repeat the request"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ],
+        "summary": "Set a new password; all sessions of the user end. Idempotent: on 503 repeat the call.",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/assessments": {
+      "get": {
+        "operationId": "list",
+        "parameters": [
+          {
+            "description": "Page size, 1 to 200; 50 when omitted.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Assessments to skip; 0 when omitted.",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AssessmentDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "One page of assessments, newest first"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Malformed query or page out of range"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing or invalid token"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ],
+        "summary": "List the caller's assessments (latest number of each, without results).",
+        "tags": [
+          "assessments"
+        ]
+      },
+      "post": {
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentDto"
+                }
+              }
+            },
+            "description": "Created assessment"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input; details.field names the field"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing or invalid token"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Body over 1 MiB"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "No active catalog version, or the user already has 200 assessments"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ],
+        "summary": "Create an assessment on the active catalog version.",
+        "tags": [
+          "assessments"
+        ]
+      }
+    },
+    "/api/v1/assessments/{id}": {
+      "get": {
+        "description": "`result` can be absent when the saved inputs cannot be calculated (calc\nreports a failed precondition or invalid arguments); `result_error` is then\nset with `code` `not_calculable` or `invalid_inputs`. Other calc failures\nare returned as errors.",
+        "operationId": "get_one",
+        "parameters": [
+          {
+            "description": "Assessment UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentDto"
+                }
+              }
+            },
+            "description": "Assessment with `result`, or with `result_error` instead when the saved inputs cannot be calculated"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Malformed id, or stored params rejected by calc"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing or invalid token"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Catalog does not cover the combination"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Calculation service unavailable for this operation"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ],
+        "summary": "Get the latest number of an assessment with its calculated result.",
+        "tags": [
+          "assessments"
+        ]
+      },
+      "put": {
+        "description": "Params are validated against the form schema of the assessment's pinned\ncatalog version.",
+        "operationId": "update",
+        "parameters": [
+          {
+            "description": "Assessment UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentDto"
+                }
+              }
+            },
+            "description": "Updated assessment"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input; details.field names the field"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing or invalid token"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Concurrent modification"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Body over 1 MiB"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Catalog version unusable"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ],
+        "summary": "Replace the editable fields of the latest number.",
+        "tags": [
+          "assessments"
+        ]
+      }
+    },
+    "/api/v1/assessments/{id}/recalculate": {
+      "post": {
+        "operationId": "recalculate",
+        "parameters": [
+          {
+            "description": "Assessment UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentDto"
+                }
+              }
+            },
+            "description": "New number of the assessment"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Malformed id"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing or invalid token"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Concurrent modification"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "No active catalog version"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Calculation service unavailable for this operation"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ],
+        "summary": "Create the next number of an assessment on the active catalog version.",
+        "tags": [
+          "assessments"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CredentialsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPairDto"
+                }
+              }
+            },
+            "description": "Access token; `refresh_token` cookie set"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Malformed request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Wrong email or password"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many failed attempts; see `Retry-After` (seconds)"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable"
+          }
+        },
+        "summary": "Log in with email and password.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "responses": {
+          "204": {
+            "description": "Session ended; cookie cleared"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing or invalid access token"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ],
+        "summary": "End the session of the presented access token and clear the cookie.\nIdempotent: a token whose session is already gone still gets 204.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "refresh",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPairDto"
+                }
+              }
+            },
+            "description": "Access token; new `refresh_token` cookie set"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, unknown, expired or used refresh cookie"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable"
+          }
+        },
+        "summary": "Exchange the `refresh_token` cookie (single use) for a new access token and cookie.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/calc": {
+      "post": {
+        "description": "Params are validated against the form schema of the requested (or active)\ncatalog version first.",
+        "operationId": "calculate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalcBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalcResultDto"
+                }
+              }
+            },
+            "description": "Result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid params; details.field names the field"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing or invalid token"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unknown catalog version"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Body over 1 MiB"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Catalog does not cover the combination"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Calculation service unavailable for this operation"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ],
+        "summary": "Calculate both pipeline variants for the given form values.",
+        "tags": [
+          "calc"
+        ]
+      }
+    },
+    "/api/v1/catalog/form-schema": {
+      "get": {
+        "operationId": "form_schema",
+        "parameters": [
+          {
+            "description": "Catalog version; the active one when omitted.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormSchemaDto"
+                }
+              }
+            },
+            "description": "Form schema"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Malformed query"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing or invalid token"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unknown version"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "No active version"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Catalog returned a malformed schema"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ],
+        "summary": "Form schema of a catalog version.",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/api/v1/catalog/matrix": {
+      "get": {
+        "operationId": "pat_matrix",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatrixDto"
+                }
+              }
+            },
+            "description": "PAT applicability matrix"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing or invalid token"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Matrix not loaded"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Catalog returned a malformed matrix"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ],
+        "summary": "PAT applicability matrix (the last loaded one).",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/api/v1/catalog/versions": {
+      "get": {
+        "operationId": "versions",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VersionDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Versions"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing or invalid token"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ],
+        "summary": "List catalog versions, newest first.",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/api/v1/export": {
+      "post": {
+        "description": "Params are validated exactly like `/calc`. The file has the three user sheets;\nformulas stay only where they read those sheets, everything else is a value.",
+        "operationId": "export",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalcBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/XlsxFile"
+                }
+              }
+            },
+            "description": "The workbook",
+            "headers": {
+              "Content-Disposition": {
+                "description": "attachment; filename=\"lcc-<YYYY-MM-DD>.xlsx\"",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid params; details.field names the field"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing or invalid token"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unknown catalog version"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Body over 1 MiB"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Catalog does not cover the combination, or this catalog version has no export template"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Calculation service does not support export"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upstream unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ],
+        "summary": "Export the calculation for the given form values as an Excel workbook.",
+        "tags": [
+          "export"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "description": "Login, token refresh and logout",
+      "name": "auth"
+    },
+    {
+      "description": "User management (admin role only)",
+      "name": "admin"
+    },
+    {
+      "description": "Export journal and stored files (admin role only)",
+      "name": "downloads"
+    },
+    {
+      "description": "Catalog versions and the form schema",
+      "name": "catalog"
+    },
+    {
+      "description": "Stateless calculation",
+      "name": "calc"
+    },
+    {
+      "description": "Excel workbook export",
+      "name": "export"
+    },
+    {
+      "description": "Saved assessments",
+      "name": "assessments"
+    }
+  ]
+}

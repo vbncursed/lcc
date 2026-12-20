@@ -1,0 +1,1 @@
+export { SectionAccordion } from './SectionAccordion'

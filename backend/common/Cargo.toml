@@ -1,0 +1,24 @@
+[package]
+name = "common"
+description = "Shared helpers for LCC backend services"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tokio.workspace = true
+axum.workspace = true
+tracing.workspace = true
+http = "1"
+tracing-subscriber.workspace = true
+thiserror.workspace = true
+chrono = "0.4"
+tonic.workspace = true
+prost-types.workspace = true
+tower-service = "0.3"
+anyhow = "1"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres"] }
+
+[lints]
+workspace = true

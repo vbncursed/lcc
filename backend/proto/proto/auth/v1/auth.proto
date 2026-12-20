@@ -1,0 +1,121 @@
+syntax = "proto3";
+
+package auth.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+// Accounts and tokens. Access tokens are short-lived EdDSA JWTs whose `sub`
+// claim is the user id (UUID); the gateway verifies them locally with the key
+// from GetPublicKey. Errors are reported as gRPC status codes.
+service AuthService {
+  // Checks credentials and returns a new token pair. UNAUTHENTICATED for an
+  // unknown email and for a wrong password alike.
+  rpc Login(Credentials) returns (TokenPair);
+
+  // Exchanges a refresh token for a new pair in the same session (single use,
+  // rotation; the session is extended). UNAUTHENTICATED if it is unknown,
+  // expired or already used. UNAVAILABLE if the session store is down.
+  rpc Refresh(RefreshRequest) returns (TokenPair);
+
+  // Kills one session and its refresh token. Idempotent.
+  rpc Logout(LogoutRequest) returns (google.protobuf.Empty);
+
+  // Returns the public key that verifies access tokens.
+  rpc GetPublicKey(google.protobuf.Empty) returns (PublicKey);
+
+  // Admin: creates an account with the given role ("user" or "admin").
+  // ALREADY_EXISTS if the email is taken (case-insensitively),
+  // INVALID_ARGUMENT for a malformed email, a password under 8 characters or
+  // an unknown role. The caller (gateway) must have checked the admin role.
+  rpc CreateUser(CreateUserRequest) returns (User);
+
+  // Admin: lists users ordered by creation time. `query` is a case-insensitive
+  // substring of the email (wildcards are literal); `role` filters when set
+  // (INVALID_ARGUMENT if it is not a known role). `limit` must be 1..=10 and `offset` >= 0 (INVALID_ARGUMENT otherwise); a non-empty
+  // query shorter than 3 characters after trim is INVALID_ARGUMENT. `total` counts all
+  // users matching the filter.
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+
+  // Admin: sets a new password and kills every session of the user.
+  // NOT_FOUND for an unknown user, INVALID_ARGUMENT for a short password or a
+  // malformed user_id. UNAVAILABLE after the password changed but the sessions
+  // could not be revoked: repeat the call.
+  rpc ResetPassword(ResetPasswordRequest) returns (google.protobuf.Empty);
+
+  // Admin: enables or disables a user; disabling kills all their sessions.
+  // NOT_FOUND for an unknown user. FAILED_PRECONDITION when disabling the last
+  // active admin. The request has no actor, so the gateway must itself refuse
+  // an admin disabling their own account (409). UNAVAILABLE after the change
+  // was saved but the sessions could not be revoked: repeat the call.
+  rpc SetActive(SetActiveRequest) returns (User);
+}
+
+message User {
+  string id = 1;
+  string email = 2;
+  string role = 3;
+  bool active = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message CreateUserRequest {
+  string email = 1;
+  string password = 2;
+  string role = 3;
+}
+
+message ListUsersRequest {
+  string query = 1;
+  string role = 2;
+  int32 limit = 3;
+  int32 offset = 4;
+}
+
+message ListUsersResponse {
+  repeated User users = 1;
+  int64 total = 2;
+}
+
+message ResetPasswordRequest {
+  string user_id = 1;
+  string new_password = 2;
+}
+
+message SetActiveRequest {
+  string user_id = 1;
+  bool active = 2;
+}
+
+// Email and plain-text password, as entered by the user.
+message Credentials {
+  string email = 1;
+  string password = 2;
+}
+
+// Tokens issued by Login and Refresh.
+message TokenPair {
+  // Signed JWT to send as `Authorization: Bearer`.
+  string access_token = 1;
+  // Opaque token accepted once by Refresh.
+  string refresh_token = 2;
+  // Expiry of access_token (its `exp` claim).
+  google.protobuf.Timestamp access_expires_at = 3;
+}
+
+message RefreshRequest {
+  string refresh_token = 1;
+}
+
+message LogoutRequest {
+  // The `sid` claim of the access token.
+  string session_id = 1;
+}
+
+// Key for verifying access tokens.
+message PublicKey {
+  // SubjectPublicKeyInfo in PEM encoding.
+  string pem = 1;
+  // JWT `alg` the key is used with, e.g. "EdDSA".
+  string algorithm = 2;
+}

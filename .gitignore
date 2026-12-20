@@ -1,0 +1,15 @@
+.claude/
+.DS_Store
+target/
+.superpowers/
+.env
+*.xlsx
+
+# graphify output (generated; rebuild with /graphify . --update)
+graphify-out/
+
+frontend/reports/
+frontend/.stryker-tmp/
+
+# metrics snapshots written by crapper, dryer and mutator
+.metrics/

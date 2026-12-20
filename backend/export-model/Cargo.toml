@@ -1,0 +1,18 @@
+[package]
+name = "export-model"
+description = "Data types of the Excel export template: parts, cell manifest, text scrub rules"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+base64 = "0.23"
+quick-xml = "0.42"
+xlcalc = { path = "../xlcalc" }
+
+[lints]
+workspace = true
