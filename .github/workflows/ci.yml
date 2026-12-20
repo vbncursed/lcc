@@ -57,7 +57,7 @@ jobs:
     name: Frontend (typecheck, lint, test)
     runs-on: ubuntu-latest
     env:
-      YARN_CLI: .yarn/releases/yarn-4.18.1.cjs
+      LCC_YARN_CLI: .yarn/releases/yarn-4.18.1.cjs
     defaults:
       run:
         working-directory: frontend
@@ -69,16 +69,16 @@ jobs:
           node-version-file: frontend/.nvmrc
 
       - name: Install dependencies
-        run: node "$YARN_CLI" install --immutable
+        run: node "$LCC_YARN_CLI" install --immutable
 
       - name: Typecheck
-        run: node "$YARN_CLI" typecheck
+        run: node "$LCC_YARN_CLI" typecheck
 
       - name: Lint
-        run: node "$YARN_CLI" lint
+        run: node "$LCC_YARN_CLI" lint
 
       - name: Test
-        run: node "$YARN_CLI" test
+        run: node "$LCC_YARN_CLI" test
 
   docker:
     name: Docker Compose config
