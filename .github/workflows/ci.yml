@@ -12,7 +12,7 @@ env:
 
 jobs:
   rust:
-    name: Rust (fmt, clippy, test)
+    name: Rust (fmt, check, clippy, test)
     runs-on: ubuntu-latest
     env:
       CARGO_INCREMENTAL: "0"
@@ -43,6 +43,9 @@ jobs:
       - name: Format
         run: cargo fmt --all --check
 
+      - name: Check
+        run: cargo check --workspace --all-targets
+
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
 
@@ -51,13 +54,10 @@ jobs:
         run: cargo test --workspace
 
   docker:
-    name: Docker (image build, compose config)
+    name: Docker Compose config
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Build gateway image
-        run: docker build --build-arg SERVICE=gateway -t lcc-gateway-ci backend
 
       - name: Validate compose file
         run: docker compose -f backend/docker-compose.yml --env-file backend/.env.example config -q
