@@ -27,8 +27,8 @@ proto = { path = "../../proto" }
 tonic.workspace = true
 prost-types.workspace = true
 testkit = { path = "../../testkit" }
-testcontainers = "0.27.3"
-testcontainers-modules = { version = "0.15", features = ["postgres"] }
+testcontainers = "0.29.2"
+testcontainers-modules = { version = "0.16", features = ["postgres"] }
 tempfile = "3"
 
 [lints]

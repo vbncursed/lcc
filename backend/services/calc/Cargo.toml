@@ -30,9 +30,9 @@ tracing-subscriber.workspace = true
 catalog-import = { path = "../../tools/catalog-import" }
 catalog = { path = "../catalog" }
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres"] }
-testcontainers = "0.27.3"
+testcontainers = "0.29.2"
 testkit = { path = "../../testkit" }
-testcontainers-modules = { version = "0.15", features = ["postgres"] }
+testcontainers-modules = { version = "0.16", features = ["postgres"] }
 
 [lints]
 workspace = true

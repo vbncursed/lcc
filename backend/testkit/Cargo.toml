@@ -9,8 +9,8 @@ publish.workspace = true
 [dependencies]
 tokio = { workspace = true, features = ["time"] }
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres"] }
-testcontainers = "0.27.3"
-testcontainers-modules = { version = "0.15", features = ["postgres", "redis"] }
+testcontainers = "0.29.2"
+testcontainers-modules = { version = "0.16", features = ["postgres", "redis"] }
 
 [lints]
 workspace = true

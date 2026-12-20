@@ -7,18 +7,18 @@ license = { file = "LICENSE" }
 classifiers = ["License :: OSI Approved :: Zero-Clause BSD (0BSD)"]
 requires-python = ">=3.11"
 dependencies = [
-    "tree-sitter>=0.24",
-    "tree-sitter-language-pack>=0.7",
+    "tree-sitter>=0.27.0",
+    "tree-sitter-language-pack>=2.2.0",
 ]
 
 [project.scripts]
 crapper = "crapper.cli:main"
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=9.2.0"]
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]

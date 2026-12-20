@@ -25,12 +25,12 @@ argon2 = "0.6"
 sha2 = "0.11"
 base64 = "0.23"
 getrandom = "0.4"
-redis = { version = "1.8.3", default-features = false, features = ["tokio-comp", "connection-manager", "script"] }
+redis = { version = "1.8.5", default-features = false, features = ["tokio-comp", "connection-manager", "script"] }
 
 [dev-dependencies]
 testkit = { path = "../../testkit" }
-testcontainers = "0.27.3"
-testcontainers-modules = { version = "0.15", features = ["postgres", "redis"] }
+testcontainers = "0.29.2"
+testcontainers-modules = { version = "0.16", features = ["postgres", "redis"] }
 
 [lints]
 workspace = true

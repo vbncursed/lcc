@@ -1,8 +1,8 @@
 {:paths ["src"]
- :deps {org.clojure/clojure {:mvn/version "1.12.0"}}
+ :deps {org.clojure/clojure {:mvn/version "1.12.8"}}
  :aliases
  {:spec {:extra-paths ["spec"]
-         :extra-deps {speclj/speclj {:mvn/version "3.12.2"}
+         :extra-deps {speclj/speclj {:mvn/version "3.14.1"}
                       quil/quil {:mvn/version "4.3.1563"}}
          ;; macOS activates a JVM that touches AWT and takes the keyboard
          ;; and mouse. Specs build Swing components, so stay in the background.
@@ -10,7 +10,7 @@
          :main-opts ["-m" "speclj.main" "-c"]}
   :cov {:extra-paths ["spec"]
         :extra-deps {cloverage/cloverage {:mvn/version "1.2.4"}
-                     speclj/speclj {:mvn/version "3.12.2"}
+                     speclj/speclj {:mvn/version "3.14.1"}
                      quil/quil {:mvn/version "4.3.1563"}}
         :jvm-opts ["-Dapple.awt.UIElement=true"]
         :main-opts ["-m" "speclj.cloverage"
@@ -23,8 +23,8 @@
            :extra-deps {io.github.unclebob/clj-mutate
                         {:git/url "https://github.com/unclebob/clj-mutate.git"
                          :git/sha "c8c0eedf34dafec270e13e74a106ff1703578d28"}
-                        org.clojure/tools.reader {:mvn/version "1.4.2"}
-                        speclj/speclj {:mvn/version "3.12.2"}
+                        org.clojure/tools.reader {:mvn/version "1.6.0"}
+                        speclj/speclj {:mvn/version "3.14.1"}
                         quil/quil {:mvn/version "4.3.1563"}}
            :jvm-opts ["-Dapple.awt.UIElement=true"]
            :main-opts ["-m" "clj-mutate.core"]}

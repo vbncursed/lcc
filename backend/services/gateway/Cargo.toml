@@ -26,7 +26,7 @@ jsonwebtoken = { version = "12", default-features = false, features = ["rust_cry
 utoipa = { version = "6", features = ["uuid"] }
 utoipa-axum = "0.3"
 utoipa-scalar = { version = "0.4", features = ["axum"] }
-redis = { version = "1.8.3", default-features = false, features = ["tokio-comp", "connection-manager"] }
+redis = { version = "1.8.5", default-features = false, features = ["tokio-comp", "connection-manager"] }
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
@@ -35,9 +35,9 @@ ed25519-dalek = { version = "3", features = ["pkcs8", "pem"] }
 base64 = "0.23"
 http-body-util = "0.1"
 tracing-subscriber.workspace = true
-testcontainers = "0.27.3"
+testcontainers = "0.29.2"
 testkit = { path = "../../testkit" }
-testcontainers-modules = { version = "0.15", features = ["redis"] }
+testcontainers-modules = { version = "0.16", features = ["redis"] }
 
 [lints]
 workspace = true
